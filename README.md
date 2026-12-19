@@ -43,15 +43,17 @@ El sitio usa estos archivos locales:
   contenido mediante nodos de texto.
 - `index.html` y `styles.css`: estructura semántica y presentación responsive.
 
-La sección **Galería** muestra capturas reales de Gema, el Centro de
-Conocimiento y Contabilidad tomadas del entorno de desarrollo. Antes de
-publicarlas se revisaron para excluir historiales y datos operativos. Son una
-referencia visual del estado actual, no una promesa de disponibilidad
+La sección **Galería** muestra capturas de la instancia de prueba de GEMARIS,
+incluidas navegación, correo, chat, configuración y áreas de trabajo. Los
+datos de ejemplo se conservan según lo aprobado para esta presentación. Son
+una referencia visual del estado actual, no una promesa de disponibilidad
 comercial ni de que todas las funciones estén terminadas.
 
-La estructura reúne las fichas públicas de las áreas, sus tableros y el estado
-conocido de desarrollo. La propuesta es adaptable y no representa el
-organigrama vigente de una organización concreta. Dirección General aparece
+La estructura reúne las fichas públicas de las áreas, sus ramas de referencia
+y el estado conocido de desarrollo; las fichas distinguen capacidades
+integradas, trabajo local pendiente de sincronización y validaciones abiertas.
+La propuesta es adaptable y no representa el organigrama vigente de una
+organización concreta. Dirección General aparece
 como autoridad central de la que dependen los módulos, sin constituir un
 módulo aparte. Auditoría y Control Interno (Regulación y Control) atraviesan
 los módulos; esto no implica acceso irrestricto a datos y mantiene la
@@ -66,14 +68,15 @@ isotipo original para evitar que aparezcan fragmentos de piezas vecinas. La
 pieza central S representa Servicios. La propuesta de expansión
 del nombre resume el propósito de la plataforma; no es una afirmación de que
 todas las capacidades descritas estén disponibles. La misma sección explica
-el modelo funcional módulo → tablero → servicio y las funciones transversales.
-El inicio y la ilustración también presentan una propuesta conceptual; el
-estado actual por área se consulta en el mapa de estructura.
+el árbol lateral de navegación y el modelo funcional de módulos, áreas y
+servicios, además de las funciones transversales. El inicio combina capturas
+de prueba en una composición conceptual; el estado por área se consulta en el
+mapa de estructura.
 
 Los estados distinguen **En desarrollo**, **En pausa** y **Conceptual · sin
 iniciar**. Describen el avance de GEMARIS, no la disponibilidad operativa de un
-departamento. La ilustración del encabezado es conceptual: no es una captura
-ni una promesa de interfaz disponible.
+departamento. El encabezado agrupa capturas actuales; no representa una sola
+pantalla ni garantiza que todas sus funciones estén disponibles.
 
 Al actualizar la información:
 
@@ -82,10 +85,10 @@ Al actualizar la información:
 2. Prepara en `site-content.js` solo un resumen público aprobado; no conectes
    este repositorio al repositorio privado, a sus documentos ni a su
    changelog.
-3. Mantén los estados por módulo y tablero: **En desarrollo** para trabajo
-   activo, **En pausa** para desarrollo comenzado y detenido, y **Conceptual ·
-   sin iniciar** cuando solo existe la propuesta. No estimes porcentajes sin un
-   alcance medible.
+3. Mantén los estados por módulo y rama de referencia: **En desarrollo** para
+   trabajo activo, **En pausa** para desarrollo comenzado y detenido, y
+   **Conceptual · sin iniciar** cuando solo existe la propuesta. No estimes
+   porcentajes sin un alcance medible.
 4. Añade las novedades aprobadas a `updates` en `site-content.js`, actualiza
    `lastUpdated` al revisar el contenido y cambia la versión mostrada solo
    cuando corresponda a una decisión confirmada. Distingue claramente entre

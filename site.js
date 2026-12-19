@@ -31,17 +31,17 @@
     );
   }
 
-  function renderBoard(item) {
-    const board = element('li', 'organization-board-item');
-    const heading = element('div', 'organization-board-heading');
+  function renderTreeItem(item) {
+    const treeItem = element('li', 'organization-tree-item');
+    const heading = element('div', 'organization-tree-item-heading');
     heading.append(
-      element('strong', 'organization-board-name', item.name),
+      element('strong', 'organization-tree-item-name', item.name),
       renderState(item)
     );
-    board.append(heading);
-    if (item.summary) board.append(element('p', '', item.summary));
-    appendTextList(board, item.details, 'organization-detail-list');
-    return board;
+    treeItem.append(heading);
+    if (item.summary) treeItem.append(element('p', '', item.summary));
+    appendTextList(treeItem, item.details, 'organization-detail-list');
+    return treeItem;
   }
 
   function renderOrganizationNode(item, className) {
@@ -60,10 +60,10 @@
     if (item.summary) card.append(element('p', 'organization-node-summary', item.summary));
     if (item.description) card.append(element('p', 'organization-node-description', item.description));
 
-    if (item.boards && item.boards.length) {
-      const boards = element('ul', 'organization-board-list');
-      item.boards.forEach((board) => boards.append(renderBoard(board)));
-      card.append(boards);
+    if (item.treeItems && item.treeItems.length) {
+      const treeItems = element('ul', 'organization-tree-list');
+      item.treeItems.forEach((treeItem) => treeItems.append(renderTreeItem(treeItem)));
+      card.append(treeItems);
     }
     appendTextList(card, item.details, 'organization-detail-list');
     return card;
@@ -318,6 +318,160 @@
     return article;
   }
 
+  function renderGallery() {
+    const container = document.querySelector('[data-public-gallery]');
+    if (!container) return;
+
+    const gallery = content.gallery || [];
+    if (!gallery.length) return;
+
+    const carousel = element('section', 'gallery-carousel');
+    carousel.setAttribute('role', 'region');
+    carousel.setAttribute('aria-roledescription', 'carrusel');
+    carousel.setAttribute('aria-label', 'Galería de pantallas de GEMARIS');
+
+    const stage = element('div', 'gallery-carousel-stage');
+    stage.setAttribute('role', 'group');
+    stage.setAttribute('aria-label', 'Arrastra a izquierda o derecha para cambiar de imagen; también puedes usar las flechas.');
+    stage.tabIndex = 0;
+
+    function createSlide() {
+      const figure = element('figure', 'gallery-slide');
+      const image = element('img', 'gallery-screenshot');
+      image.decoding = 'async';
+      image.draggable = false;
+
+      const caption = element('figcaption', 'gallery-card-copy');
+      const heading = element('div', 'gallery-card-heading');
+      const number = element('span', 'gallery-index');
+      const status = element('span', 'gallery-state');
+      const title = element('h3', '');
+      const description = element('p', '');
+      heading.append(number, status);
+      caption.append(heading, title, description);
+      figure.append(image, caption);
+      return { figure, image, caption, number, status, title, description };
+    }
+
+    let previousSlide = createSlide();
+    let currentSlide = createSlide();
+    let nextSlide = createSlide();
+    let currentIndex = 0;
+    let isAnimating = false;
+
+    stage.append(previousSlide.figure, currentSlide.figure, nextSlide.figure);
+
+    const controls = element('div', 'gallery-carousel-controls');
+    const previousButton = element('button', 'gallery-nav-button gallery-nav-button--previous');
+    previousButton.type = 'button';
+    previousButton.setAttribute('aria-label', 'Ver imagen anterior');
+    previousButton.append(element('span', '', '←'));
+    const position = element('p', 'gallery-carousel-position');
+    position.setAttribute('aria-live', 'polite');
+    position.setAttribute('aria-atomic', 'true');
+    const nextButton = element('button', 'gallery-nav-button gallery-nav-button--next');
+    nextButton.type = 'button';
+    nextButton.setAttribute('aria-label', 'Ver imagen siguiente');
+    nextButton.append(element('span', '', '→'));
+    controls.append(previousButton, position, nextButton);
+    carousel.append(
+      stage,
+      controls,
+      element('p', 'gallery-carousel-hint', 'Arrastra la imagen hacia los lados o usa las flechas para recorrer las pantallas.')
+    );
+    container.append(carousel);
+
+    function setSlide(slide, item, index, role) {
+      slide.figure.className = `gallery-slide gallery-slide--${role}`;
+      slide.figure.setAttribute('aria-hidden', role === 'current' ? 'false' : 'true');
+      slide.image.src = item.image;
+      slide.image.alt = role === 'current' ? item.alt : '';
+      slide.image.loading = role === 'current' ? 'eager' : 'lazy';
+      slide.caption.hidden = role !== 'current';
+      slide.number.textContent = String(index + 1).padStart(2, '0');
+      slide.status.textContent = item.status || '';
+      slide.title.textContent = item.title;
+      slide.description.textContent = item.description;
+    }
+
+    function updateSlides() {
+      const previousIndex = (currentIndex - 1 + gallery.length) % gallery.length;
+      const nextIndex = (currentIndex + 1) % gallery.length;
+      setSlide(previousSlide, gallery[previousIndex], previousIndex, 'previous');
+      setSlide(currentSlide, gallery[currentIndex], currentIndex, 'current');
+      setSlide(nextSlide, gallery[nextIndex], nextIndex, 'next');
+      position.textContent = `${currentIndex + 1} de ${gallery.length} · ${gallery[currentIndex].title}`;
+    }
+
+    function move(direction) {
+      if (isAnimating || gallery.length < 2) return;
+      isAnimating = true;
+      previousButton.disabled = true;
+      nextButton.disabled = true;
+      stage.classList.add(direction > 0 ? 'is-shifting-next' : 'is-shifting-previous');
+
+      function finishMove() {
+        if (direction > 0) {
+          const outgoingSlide = previousSlide;
+          previousSlide = currentSlide;
+          currentSlide = nextSlide;
+          nextSlide = outgoingSlide;
+          currentIndex = (currentIndex + 1) % gallery.length;
+        } else {
+          const outgoingSlide = nextSlide;
+          nextSlide = currentSlide;
+          currentSlide = previousSlide;
+          previousSlide = outgoingSlide;
+          currentIndex = (currentIndex - 1 + gallery.length) % gallery.length;
+        }
+
+        stage.classList.add('is-resetting');
+        stage.classList.remove('is-shifting-next', 'is-shifting-previous');
+        updateSlides();
+        window.requestAnimationFrame(() => {
+          stage.classList.remove('is-resetting');
+          isAnimating = false;
+          previousButton.disabled = false;
+          nextButton.disabled = false;
+        });
+      }
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(finishMove, reducedMotion ? 0 : 460);
+    }
+
+    previousButton.addEventListener('click', () => move(-1));
+    nextButton.addEventListener('click', () => move(1));
+    stage.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        move(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(1);
+      }
+    });
+
+    let pointerStartX = null;
+    stage.addEventListener('pointerdown', (event) => {
+      if (isAnimating || (event.button !== undefined && event.button !== 0)) return;
+      pointerStartX = event.clientX;
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointerup', (event) => {
+      if (pointerStartX === null) return;
+      const distance = event.clientX - pointerStartX;
+      pointerStartX = null;
+      if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1);
+    });
+    stage.addEventListener('pointercancel', () => {
+      pointerStartX = null;
+    });
+    stage.addEventListener('dragstart', (event) => event.preventDefault());
+
+    updateSlides();
+  }
+
   function renderUpdates() {
     const container = document.querySelector('[data-public-updates]');
     if (!container) return;
@@ -337,5 +491,6 @@
   renderOrganization();
   renderProjectInfo();
   renderNameMeaning();
+  renderGallery();
   renderUpdates();
 })();
