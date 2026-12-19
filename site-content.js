@@ -65,13 +65,6 @@ window.GEMARIS_PUBLIC_CONTENT = {
       description: 'Formulario de identificación de la empresa, contactos institucionales y centros de costo de sucursales.'
     },
     {
-      image: 'images/gallery-profile.jpg',
-      alt: 'Configuración del perfil, accesos, seguridad y preferencias de sesión.',
-      title: 'Perfil y preferencias',
-      status: 'Perfil y seguridad',
-      description: 'Preferencias de sesión, accesos y opciones del perfil en la interfaz actual.'
-    },
-    {
       image: 'images/gallery-voucher-template-edit.jpg',
       alt: 'Edición de una plantilla contable con asignaciones de muestra.',
       title: 'Configuración de plantillas',
